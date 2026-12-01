@@ -98,7 +98,7 @@ _FONT = 20
 # ---------------------------------------------------------------------------
 
 
-def _compute_bonds(Pos, Types, type_map, threshold_map, threshold_mult = 1.1):
+def _compute_bonds(Pos, Types, type_map, threshold_map, threshold_mult = 1.1, pair_map = None):
     """
     _compute_bonds(Pos, Types, type_map, threshold_map, threshold_mult = 1.1)
 
@@ -142,6 +142,14 @@ def _compute_bonds(Pos, Types, type_map, threshold_map, threshold_mult = 1.1):
         Threshold_type = Thresholds + (Thresholds < threshold_type) * (threshold_type - Thresholds)
         Threshold_type.reshape((1,len(Threshold_type)))
 
+        if pair_map is not None:
+            for type_j in range(max_type):
+                sym_i, sym_j = type_map[type_+1], type_map[type_j+1]
+                d = pair_map.get((sym_i, sym_j), pair_map.get((sym_j, sym_i)))
+                if d is not None:
+                    Threshold_type = np.where(Types == type_j + 1, d, Threshold_type)
+
+    
         Dist = sd.cdist(Pos_type,Pos)
         # print(np.shape(Dist))
         #Remove count with itself
@@ -157,7 +165,7 @@ def _compute_bonds(Pos, Types, type_map, threshold_map, threshold_mult = 1.1):
 
 
 
-def compute_bonds_system(helix,cube=30,d_max=5):
+def compute_bonds_system(helix,cube=30,d_max=5, pair_map=None):
     """
     compute_bonds_system(helix,cube=30,d_max=5)
 
@@ -253,7 +261,7 @@ def compute_bonds_system(helix,cube=30,d_max=5):
                     Types_trunc = Types_added[mask_p]
                     if len(Types_trunc) == 0: continue
 
-                    bonds = _compute_bonds(Pos_trunc, Types_trunc, type_map, threshold_map)
+                    bonds = _compute_bonds(Pos_trunc, Types_trunc, type_map, threshold_map, pair_map=pair_map)
                     index_p = Index[mask_p]
                     n_index_p = len(index_p)
                     index_bonds_p = (index_p.reshape((n_index_p,1,1)) * np.array([[1,0]]) + index_p.reshape((1,n_index_p,1)) * np.array([[0,1]])).reshape((n_index_p*n_index_p,2))
@@ -289,7 +297,7 @@ def compute_bonds_system(helix,cube=30,d_max=5):
     return Bonds
 
 
-def compute_coordination(helix,cube=50,d_max=5):
+def compute_coordination(helix,cube=50,d_max=5, pair_map=None):
     """
     compute_coordination(helix,cube=50,d_max=5)
 
@@ -314,7 +322,7 @@ def compute_coordination(helix,cube=50,d_max=5):
     if len(helix.Coordination): return helix.Coordination
 
     Types = helix.Types
-    Bonds = compute_bonds_system(helix,cube=cube,d_max=d_max)
+    Bonds = compute_bonds_system(helix,cube=cube,d_max=d_max, pair_map=pair_map)
 
     num_at = len(Types)
 
@@ -609,7 +617,7 @@ def plot_rdf(self,type_1,type_2,cube=50, rdf_max=5, density=True, vline=None, ti
 Helix.plot_rdf = plot_rdf
 
 
-def plot_coordination(self, type_at, cube=30, d_max=5, decompose=False, type_colors={}, title=None, plot=False, save=True, file_name="coordination.svg"):
+def plot_coordination(self, type_at, cube=30, d_max=5, decompose=False, type_colors={}, title=None, plot=False, save=True, file_name="coordination.svg", pair_map=None):
     """
     plot_coordination(type_at, cube=30, d_max=5, decompose=False, type_colors={}, title=None, plot=False, save=True, file_name="coordination.svg")
 
@@ -663,7 +671,7 @@ def plot_coordination(self, type_at, cube=30, d_max=5, decompose=False, type_col
         #Hopefully there are no more than 4 types of atom........
         type_colors = {1: 'gold', 2: 'red', 3: 'blue', 4: [255, 255, 0]}
 
-    Coordination = compute_coordination(self,cube=cube,d_max=d_max)
+    Coordination = compute_coordination(self,cube=cube,d_max=d_max, pair_map=pair_map)
 
 
     max_len = 0
