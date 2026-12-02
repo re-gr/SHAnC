@@ -445,7 +445,8 @@ def compute_rdf(helix,cube=30,rdf_max=5):
 
 
                             D_rdf = Distances[T1][:,T2].flatten()
-                            D_rdf = D_rdf[D_rdf <= rdf_max]
+                            #D_rdf = D_rdf[D_rdf <= rdf_max]
+                            D_rdf = D_rdf[(D_rdf > 1e-8) & (D_rdf <= rdf_max)]
                             Rdf[type_1][type_2] = Rdf[type_1][type_2] + D_rdf.tolist()
 
 
