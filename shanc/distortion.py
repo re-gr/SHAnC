@@ -224,10 +224,10 @@ def _auto_cap_params(Pos, Types, Lims, cation_type, anion_type, cutoff_factor = 
 
 def _clean_structure(Pos, Types, Lims, N, periodic=True,
                         cation_type=1, anion_type=2,
-                        expected_coord=4,
-                        bond_threshold=2.0,
-                        bond_length=1.6, h_length=1.0,
-                        collision_tol=0.8, min_count = None, cap_max_coord=None, cap_missing=2):
+                        expected_coord=None,
+                        bond_threshold=None,
+                        bond_length=None, h_length=1.0,
+                        collision_tol=None, min_count = None, cap_max_coord=None, cap_missing=2):
     """metal
     Cleans the surface of an oxide slab by adding OH groups to under-
     coordinated cations, generalised to any cation type.
